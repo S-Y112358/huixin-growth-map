@@ -1,0 +1,17 @@
+蕙心探己 · 成长地图计划 | H5 部署说明
+
+版本：线上已发布的第 8 版
+源提交：7d8dd23b29cc0dfa56e994f2a30ae48a08fd6aa8
+原站：https://huixin-season-explorer.kooltuotfosorcim.chatgpt.site/
+
+源文件包：页面入口 dist/index.html，样式为 dist 下的 CSS，交互为 dist 下的 JS，图片和字体在 dist/assets。
+本项目是静态 HTML、CSS 和 JavaScript，无需 npm 安装或编译。
+本地预览：在源文件解压目录运行 python -m http.server 8000 --directory dist，然后打开 http://localhost:8000/。
+
+静态部署包：解压后将 index.html、CSS、JS、assets 及 .nojekyll 上传到静态站点根目录（也可放在同一个子目录下）。
+GitHub Pages：把解压后的文件放到仓库分支根目录，然后在 Settings → Pages 选择该分支和 / (root)。
+本地预览部署包：在解压目录运行 python -m http.server 8000，然后打开 http://localhost:8000/。
+源文件中的 .openai/hosting.json 是原 Site 的托管配置。独立托管使用静态部署包即可。
+
+H5 的文字记录保存在浏览器 localStorage，照片保存在 IndexedDB。换域名后，旧记录不会自动出现在新地址。
+上线后使用新站网址制作二维码。分享或系统下载能力由访问设备和浏览器决定。

@@ -1,14 +1,141 @@
-const explorerCards=[
-{id:'traits',no:'01',tag:'春 · 特点站',title:'原来我\n不止一面',word:'DISCOVER',color:'#bdebd7',icon:'✳',question:'如果用三个词介绍自己，\n你会选什么？',desc:'选出像你的特点，用一件真实的小事，给它一个属于你的解释。',cta:'翻开我的特点档案'},
-{id:'emotion',no:'02',tag:'春 · 情绪站',title:'每种感受\n都算数',word:'FEEL',color:'#ffd8de',icon:'☺',question:'此刻的心情，\n是什么天气？',desc:'选择一张情绪卡，写下发生了什么，听听感受想告诉你的事。',cta:'听听此刻的感受'},
-{id:'challenge',no:'03',tag:'夏 · 挑战站',title:'试一小步\n又何妨',word:'TRY',color:'#ffe59a',icon:'☀',question:'如果允许自己不完美，\n你愿意试什么？',desc:'抽一个轻量挑战，比较尝试前的担心和尝试后的新发现。',cta:'抽取我的小挑战'},
-{id:'future',no:'04',tag:'夏 · 未来站',title:'我的方向\n我来画',word:'GROW',color:'#c6defe',icon:'⚑',question:'接下来，想成为\n怎样的自己？',desc:'从已有的特点与尝试出发，写下一个小目标和能行动的第一步。',cta:'写下我的第一步'}];
-let activeCard=0,cardFlipped=false,touchStart=0;
-const stage=document.getElementById('card-stage');
-function paintDeck(){stage.innerHTML=explorerCards.map((c,i)=>{let offset=(i-activeCard+4)%4;return `<article class="explorer-card ${offset===0?'is-active':''} ${offset===0&&cardFlipped?'is-flipped':''}" data-card="${i}" style="--card:${c.color};--offset:${offset};--angle:${[0,-9,9,14][offset]}deg;z-index:${4-offset}" ${offset?'inert':''}><div class="card-inner"><button class="card-face card-front" ${offset===0&&cardFlipped?'inert aria-hidden="true"':''} data-flip aria-label="翻开${c.tag}"><span class="card-top"><span>${c.tag}</span><b>${c.no}</b></span><span class="card-title">${c.title.replace('\n','<br>')}</span><span class="card-illustration" aria-hidden="true">${c.icon}<i>✦</i><em>✧</em></span><span class="card-bottom"><b>${c.word}</b><span>翻开看看 ↗</span></span></button><div class="card-face card-back" ${offset!==0||!cardFlipped?'inert aria-hidden="true"':''}><div class="card-top"><span>${c.tag}</span><button data-flip aria-label="返回卡片正面">↶</button></div><p class="back-eyebrow">给自己的一个小问题</p><h3>${c.question.replace('\n','<br>')}</h3><p>${c.desc}</p><button class="primary" data-open="${c.id}">${c.cta} ↗</button><span class="back-foot">不用急，答案可以慢慢长出来。</span></div></div></article>`}).join('');document.getElementById('deck-dots').innerHTML=explorerCards.map((c,i)=>`<button data-card-index="${i}" aria-label="切换到${c.tag}" aria-current="${i===activeCard}" class="${i===activeCard?'selected':''}">${c.no}</button>`).join('');document.getElementById('deck-hint').textContent=cardFlipped?'从一个小问题开始，认识更具体的自己':'左右切换 · 点击卡片翻面';}
-function switchCard(step){activeCard=(activeCard+step+4)%4;cardFlipped=false;paintDeck();}
-document.getElementById('prev-card').onclick=()=>switchCard(-1);document.getElementById('next-card').onclick=()=>switchCard(1);
-document.addEventListener('click',e=>{if(e.target.closest('[data-flip]')){cardFlipped=!cardFlipped;paintDeck();stage.querySelector(cardFlipped?'.is-active [data-open]':'.is-active [data-flip]').focus({preventScroll:true});}const dot=e.target.closest('[data-card-index]');if(dot){activeCard=+dot.dataset.cardIndex;cardFlipped=false;paintDeck();}if(e.target.closest('#draw-challenge')){const select=document.querySelector('select[name=challenge]');const choices=challengeOptions.filter(x=>x!==select.value);const result=choices[Math.floor(Math.random()*choices.length)];select.value=result;document.getElementById('draw-result').textContent=result;document.getElementById('draw-result').classList.remove('pop');requestAnimationFrame(()=>document.getElementById('draw-result').classList.add('pop'));}});
-stage.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX;},{passive:true});stage.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-touchStart;if(Math.abs(d)>55)switchCard(d>0?-1:1);},{passive:true});
-stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')switchCard(-1);if(e.key==='ArrowRight')switchCard(1);});
-document.getElementById('begin').onclick=()=>{cardFlipped=true;paintDeck();document.getElementById('stations').scrollIntoView({behavior:'smooth',block:'center'});};paintDeck();
+const explorerCards = [
+  {
+    id: 'traits', no: '01', tag: '春 · 特点站', title: '原来我<br>不止一面',
+    word: 'DISCOVER', color: '#bdebd7', ip: 'fox', name: '戏小言',
+    quote: '你可以有很多面，每一面都值得被看见。',
+    note: '安静和热情可以同时住在你心里。今天，留意一个自己喜欢的特点。',
+    cta: '翻开我的特点档案'
+  },
+  {
+    id: 'emotion', no: '02', tag: '夏 · 情绪站', title: '每种感受<br>都算数',
+    word: 'FEEL', color: '#ffd8de', ip: 'cat', name: '光小眠',
+    quote: '感受可以慢慢说，也可以先安静一会儿。',
+    note: '如果一时说不清，就从「我现在有一点……」开始。',
+    cta: '听听此刻的感受'
+  },
+  {
+    id: 'challenge', no: '03', tag: '夏 · 挑战站', title: '试一小步<br>又何妨',
+    word: 'TRY', color: '#ffe59a', ip: 'squirrel', name: '奔小穗',
+    quote: '做得不熟练，也算迈出了一步。',
+    note: '试一次，停一下，再决定要不要继续。每一次尝试都算数。',
+    cta: '抽取我的小挑战'
+  },
+  {
+    id: 'future', no: '04', tag: '夏 · 未来站', title: '我的方向<br>我来画',
+    word: 'GROW', color: '#c6defe', ip: 'owl', name: '局小察',
+    quote: '路可以边走边画。今天，先选一小步。',
+    note: '找一件今天能做的小事，给自己的期待一个起点。',
+    cta: '写下我的第一步'
+  }
+];
+
+const stage = $('#card-stage');
+const dots = $('#deck-dots');
+const angles = [0, -9, 9, 14];
+let activeCard = 0;
+let cardFlipped = false;
+let touchStart;
+stage.innerHTML = explorerCards.map(c => `
+  <article class="explorer-card" style="--card: ${c.color}">
+    <div class="card-inner">
+      <button type="button" class="card-face card-front" data-flip aria-label="翻开${c.tag}">
+        <span class="card-top"><span>${c.tag}</span><b>${c.no}</b></span>
+        <span class="card-title">${c.title}</span>
+        <span class="card-illustration"><img src="assets/ip-${c.ip}.webp" alt=""><small>${c.name} · 陪你探索</small></span>
+        <span class="card-bottom"><b>${c.word}</b><span>翻开看看</span></span>
+      </button>
+      <div class="card-face card-back">
+        <div class="card-top"><span>${c.tag}</span><button type="button" data-flip aria-label="返回卡片正面">↶</button></div>
+        <p class="back-eyebrow">${c.name}想和你说</p>
+        <h3>${c.quote}</h3>
+        <p class="back-note">${c.note}</p>
+        <button type="button" class="primary" data-open="${c.id}">${c.cta}</button>
+      </div>
+    </div>
+  </article>
+`).join('');
+dots.innerHTML = explorerCards.map((c, i) =>
+  `<button type="button" data-card-index="${i}" aria-label="切换到${c.tag}">${c.no}</button>`
+).join('');
+const cards = $$('.explorer-card', stage);
+const cardTabs = $$('button', dots);
+
+function showFace(face, shown) {
+  face.inert = !shown;
+  face.setAttribute('aria-hidden', String(!shown));
+}
+
+function paintDeck() {
+  cards.forEach((card, i) => {
+    const offset = (i - activeCard + cards.length) % cards.length;
+    const current = offset === 0;
+    card.style.setProperty('--offset', offset);
+    card.style.setProperty('--angle', angles[offset] + 'deg');
+    card.style.zIndex = cards.length - offset;
+    card.inert = !current;
+    card.classList.toggle('is-active', current);
+    card.classList.toggle('is-flipped', current && cardFlipped);
+    showFace($('.card-front', card), current && !cardFlipped);
+    showFace($('.card-back', card), current && cardFlipped);
+    cardTabs[i].classList.toggle('selected', current);
+    cardTabs[i].setAttribute('aria-current', String(current));
+  });
+  $('#deck-hint').textContent = cardFlipped ? '读完这句话，继续写自己的发现。' : '左右切换 · 点卡片翻面';
+}
+
+function chooseCard(index) {
+  activeCard = (index + cards.length) % cards.length;
+  cardFlipped = false;
+  paintDeck();
+}
+
+stage.addEventListener('click', event => {
+  if (!event.target.closest('[data-flip]')) return;
+  cardFlipped = !cardFlipped;
+  paintDeck();
+  $(cardFlipped ? '.card-back [data-flip]' : '.card-front', cards[activeCard]).focus({ preventScroll: true });
+});
+$('#prev-card').onclick = () => chooseCard(activeCard - 1);
+$('#next-card').onclick = () => chooseCard(activeCard + 1);
+dots.addEventListener('click', event => {
+  const tab = event.target.closest('[data-card-index]');
+  if (tab) chooseCard(Number(tab.dataset.cardIndex));
+});
+stage.addEventListener('touchstart', event => {
+  const point = event.changedTouches[0];
+  touchStart = { x: point.clientX, y: point.clientY };
+}, { passive: true });
+stage.addEventListener('touchend', event => {
+  if (!touchStart) return;
+  const point = event.changedTouches[0];
+  const dx = point.clientX - touchStart.x;
+  const dy = point.clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) <= 55 || Math.abs(dx) < Math.abs(dy)) return;
+  event.preventDefault();
+  chooseCard(activeCard + (dx > 0 ? -1 : 1));
+}, { passive: false });
+stage.addEventListener('touchcancel', () => { touchStart = null; });
+stage.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  chooseCard(activeCard + (event.key === 'ArrowLeft' ? -1 : 1));
+  $('.card-front', cards[activeCard]).focus({ preventScroll: true });
+});
+$('#begin').onclick = () => {
+  cardFlipped = true;
+  paintDeck();
+  $('#stations').scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+document.addEventListener('click', event => {
+  if (!event.target.closest('#draw-challenge')) return;
+  const select = $('select[name=challenge]');
+  const choices = challengeOptions.filter(choice => choice !== select.value);
+  const result = choices[Math.floor(Math.random() * choices.length)];
+  select.value = result;
+  const preview = $('#draw-result');
+  preview.textContent = result;
+  preview.classList.remove('pop');
+  requestAnimationFrame(() => preview.classList.add('pop'));
+});
+paintDeck();
